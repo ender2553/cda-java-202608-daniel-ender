@@ -1,0 +1,60 @@
+// The one place that calls the server. JSON in, JSON out, and every failure becomes an
+// ApiError built from the server's problem JSON (Architecture 1.7), so pages never parse errors.
+
+export class ApiError extends Error {
+    constructor({ status, code, detail, errors = {}, correlationId = null }) {
+        super(detail);
+        this.status = status;
+        this.code = code;
+        this.detail = detail;
+        this.errors = errors; // field -> message, from a 400 only
+        this.correlationId = correlationId;
+    }
+}
+
+async function send(method, path, body) {
+    let response;
+    try {
+        response = await fetch(path, {
+            method,
+            headers: body === undefined ? {} : { 'Content-Type': 'application/json' },
+            body: body === undefined ? undefined : JSON.stringify(body),
+        });
+    } catch {
+        // fetch only rejects when the network fails, never for an HTTP error status.
+        throw new ApiError({ status: 0, code: 'NETWORK', detail: "Can't reach PeerPay. Check your connection and try again." });
+    }
+    if (response.ok) {
+        return response.status === 204 ? null : readJson(response);
+    }
+    throw await toApiError(response);
+}
+
+/** The body as JSON, or null when it is empty or not JSON (for example a proxy page). Never throws. */
+async function readJson(response) {
+    try {
+        return await response.json();
+    } catch {
+        return null;
+    }
+}
+
+async function toApiError(response) {
+    const body = await readJson(response);
+    // Only trust a plain object; null, a string, or an array falls back to the status alone.
+    const problem = body !== null && typeof body === 'object' && !Array.isArray(body) ? body : {};
+    const errors = problem.errors !== null && typeof problem.errors === 'object' && !Array.isArray(problem.errors)
+        ? problem.errors : {};
+    return new ApiError({
+        status: response.status,
+        code: typeof problem.code === 'string' ? problem.code : 'UNKNOWN',
+        detail: typeof problem.detail === 'string' ? problem.detail : 'Something went wrong. Please try again.',
+        errors,
+        correlationId: typeof problem.correlationId === 'string' ? problem.correlationId : null,
+    });
+}
+
+export const api = {
+    get: (path) => send('GET', path),
+    post: (path, body) => send('POST', path, body),
+};
