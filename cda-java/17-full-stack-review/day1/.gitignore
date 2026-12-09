@@ -1,0 +1,15 @@
+# Secrets: real values are never committed. .env.example is the only .env file in git.
+.env
+.env.*
+!.env.example
+
+# Build output
+target/
+
+# IDE and OS files
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+*.log
