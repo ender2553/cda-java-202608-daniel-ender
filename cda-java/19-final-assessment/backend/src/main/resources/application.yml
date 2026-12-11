@@ -1,0 +1,39 @@
+spring:
+  application:
+    name: transaction-validation-service
+  datasource:
+    url: jdbc:h2:mem:tvsdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: false
+  h2:
+    console:
+      enabled: false   # SECURITY: H2 web console disabled — no exposed DB UI.
+
+server:
+  port: 8080
+  error:
+    include-message: never        # SECURITY: never reflect exception messages to clients.
+    include-stacktrace: never     # SECURITY: never expose stack traces.
+    include-binding-errors: never
+
+# Application-specific configuration (the backend is the authority on all of these).
+tvs:
+  cors:
+    allowed-origin: "http://localhost:5173"   # Vite dev server
+  fraud:
+    threshold: 80
+  velocity:
+    window-seconds: 60
+    max-per-window: 5
+
+logging:
+  level:
+    org.hibernate.SQL: warn       # SECURITY: do not log SQL/params at INFO in normal operation.

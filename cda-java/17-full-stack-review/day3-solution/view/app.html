@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Home - PeerPay</title>
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="container header-row">
+      <a class="brand" id="brand" href="app.html"><span class="brand-mark" aria-hidden="true"></span>PeerPay</a>
+      <nav class="nav" aria-label="Main">
+        <a class="nav-link" href="app.html" aria-current="page">Home</a>
+        <a class="nav-link" id="admin-link" href="admin.html" hidden>Admin</a>
+        <span class="nav-handle user-text" id="nav-handle"></span>
+        <button class="btn btn-secondary btn-sm" id="sign-out" type="button">Sign out</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="container page stack">
+    <div id="status" role="status" aria-live="polite" class="sr-only"></div>
+    <h1>Home</h1>
+
+    <p class="notice notice-warning" id="frozen-banner" hidden>Warning: Your account is frozen. You can still look at your balance and activity, but you can't send, request, accept, or add money. Please contact an administrator.</p>
+
+    <div class="layout">
+      <div class="col-main stack">
+        <section class="card stack" aria-labelledby="balance-title">
+          <h2 class="card-title" id="balance-title">Your balance</h2>
+          <p class="balance-amount amount" id="balance-amount">Loading...</p>
+          <p class="hint">US dollars (USD)</p>
+          <div id="balance-error" class="stack"></div>
+        </section>
+
+        <section class="card stack" aria-labelledby="search-title">
+          <h2 class="card-title" id="search-title">Find people</h2>
+          <form id="search-form" class="stack" novalidate>
+            <div class="field">
+              <label class="label" for="search-q">Find people by handle</label>
+              <input class="input" id="search-q" name="q" type="search" autocomplete="off" maxlength="20" autocapitalize="none" spellcheck="false" aria-describedby="search-hint">
+              <p class="hint" id="search-hint">Type at least 2 characters.</p>
+            </div>
+            <button class="btn btn-secondary" type="submit">Search</button>
+          </form>
+          <div id="search-notice"></div>
+          <p class="hint" id="search-loading" hidden>Searching...</p>
+          <ul class="list" id="search-results"></ul>
+          <p class="empty" id="search-empty" hidden>No one found. Try a different handle.</p>
+        </section>
+
+        <section class="card stack" id="send-card" aria-labelledby="send-title">
+          <h2 class="card-title" id="send-title">Send money</h2>
+          <p class="hint" id="send-frozen" hidden>Unavailable while your account is frozen.</p>
+          <form id="send-form" class="stack" novalidate>
+          <div class="field">
+            <label class="label" for="send-to">To (handle) (required)</label>
+            <div class="input-group"><span class="input-prefix" aria-hidden="true">@</span><input class="input" id="send-to" name="handle" type="text" maxlength="20" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="send-to-hint send-to-error"></div>
+            <p class="hint" id="send-to-hint">Type a handle, or use Find people.</p>
+            <p class="field-error" id="send-to-error" hidden></p>
+          </div>
+          <div class="field">
+            <label class="label" for="send-amount">Amount (USD) (required)</label>
+            <div class="input-group"><span class="input-prefix" aria-hidden="true">$</span><input class="input" id="send-amount" name="amount" type="text" inputmode="decimal" maxlength="10" autocomplete="off" aria-describedby="send-amount-hint send-amount-error"></div>
+            <p class="hint" id="send-amount-hint">Dollars and cents, for example 25.00. Between $0.01 and $5,000.00.</p>
+            <p class="hint">Checked again by the server.</p>
+            <p class="field-error" id="send-amount-error" hidden></p>
+          </div>
+          <div class="field">
+            <label class="label" for="send-memo">Memo (optional)</label>
+            <textarea class="textarea" id="send-memo" name="memo" rows="3" maxlength="280" aria-describedby="send-memo-count send-memo-error"></textarea>
+            <p class="hint" id="send-memo-count">0 of 280 characters</p>
+            <p class="field-error" id="send-memo-error" hidden></p>
+          </div>
+            <div id="send-notice" role="alert"></div>
+            <button class="btn btn-primary" id="send-submit" type="submit" aria-describedby="send-frozen">Send money</button>
+          </form>
+          <div class="stack" id="send-success" hidden>
+            <h3 id="send-success-title" tabindex="-1">Success</h3>
+            <p id="send-success-text"></p>
+            <button class="btn btn-secondary" id="send-another" type="button">Send another payment</button>
+          </div>
+        </section>
+
+        <section class="card stack" id="request-card" aria-labelledby="request-title">
+          <h2 class="card-title" id="request-title">Request money</h2>
+          <p class="hint" id="request-frozen" hidden>Unavailable while your account is frozen.</p>
+          <form id="request-form" class="stack" novalidate>
+          <div class="field">
+            <label class="label" for="request-from">Request from (handle) (required)</label>
+            <div class="input-group"><span class="input-prefix" aria-hidden="true">@</span><input class="input" id="request-from" name="handle" type="text" maxlength="20" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="request-from-hint request-from-error"></div>
+            <p class="hint" id="request-from-hint">Type a handle, or use Find people.</p>
+            <p class="field-error" id="request-from-error" hidden></p>
+          </div>
+          <div class="field">
+            <label class="label" for="request-amount">Amount (USD) (required)</label>
+            <div class="input-group"><span class="input-prefix" aria-hidden="true">$</span><input class="input" id="request-amount" name="amount" type="text" inputmode="decimal" maxlength="10" autocomplete="off" aria-describedby="request-amount-hint request-amount-error"></div>
+            <p class="hint" id="request-amount-hint">Dollars and cents, for example 25.00. Between $0.01 and $5,000.00.</p>
+            <p class="hint">Checked again by the server.</p>
+            <p class="field-error" id="request-amount-error" hidden></p>
+          </div>
+          <div class="field">
+            <label class="label" for="request-memo">Memo (optional)</label>
+            <textarea class="textarea" id="request-memo" name="memo" rows="3" maxlength="280" aria-describedby="request-memo-count request-memo-error"></textarea>
+            <p class="hint" id="request-memo-count">0 of 280 characters</p>
+            <p class="field-error" id="request-memo-error" hidden></p>
+          </div>
+            <div id="request-notice" role="alert"></div>
+            <button class="btn btn-primary" id="request-submit" type="submit" aria-describedby="request-frozen">Request money</button>
+          </form>
+          <div class="stack" id="request-success" hidden>
+            <h3 id="request-success-title" tabindex="-1">Success</h3>
+            <p id="request-success-text"></p>
+            <button class="btn btn-secondary" id="request-another" type="button">Request another</button>
+          </div>
+        </section>
+
+        <section class="card stack" id="topup-card" aria-labelledby="topup-title">
+          <h2 class="card-title" id="topup-title">Add money</h2>
+          <p class="hint" id="topup-frozen" hidden>Unavailable while your account is frozen.</p>
+          <div class="cluster"><span class="label">From</span><span>Demo Bank (simulated)</span><span class="badge badge-warning">Simulated</span></div>
+          <p class="hint">Pretend bank. No real money moves and no bank or card details are asked for.</p>
+          <form id="topup-form" class="stack" novalidate>
+          <div class="field">
+            <label class="label" for="topup-amount">Amount (USD) (required)</label>
+            <div class="input-group"><span class="input-prefix" aria-hidden="true">$</span><input class="input" id="topup-amount" name="amount" type="text" inputmode="decimal" maxlength="10" autocomplete="off" aria-describedby="topup-amount-hint topup-amount-error"></div>
+            <p class="hint" id="topup-amount-hint">Dollars and cents, for example 25.00. Between $1.00 and $1,000.00. Up to $2,000.00 in any 24 hours.</p>
+            <p class="hint">Checked again by the server.</p>
+            <p class="field-error" id="topup-amount-error" hidden></p>
+          </div>
+            <div id="topup-notice" role="alert"></div>
+            <button class="btn btn-primary" id="topup-submit" type="submit" aria-describedby="topup-frozen">Add money</button>
+          </form>
+          <div class="stack" id="topup-success" hidden>
+            <h3 id="topup-success-title" tabindex="-1">Success</h3>
+            <p id="topup-success-text"></p>
+            <button class="btn btn-secondary" id="topup-another" type="button">Add more</button>
+          </div>
+        </section>
+      </div>
+
+      <div class="col-side stack">
+        <section class="card stack" id="requests-card" aria-labelledby="requests-title">
+          <h2 class="card-title" id="requests-title">Requests</h2>
+          <p class="hint" id="requests-frozen" hidden>Accepting is unavailable while your account is frozen.</p>
+          <div class="field">
+            <label class="label" for="requests-box">Show</label>
+            <select class="select" id="requests-box">
+              <option value="all" selected>All</option>
+              <option value="incoming">Incoming</option>
+              <option value="outgoing">Outgoing</option>
+            </select>
+          </div>
+          <p class="hint" id="requests-loading">Loading...</p>
+          <div id="requests-error" class="stack"></div>
+          <div class="empty" id="requests-empty" hidden>
+            <p>No requests</p>
+            <p>When someone asks you for money, or you ask them, it shows up here.</p>
+          </div>
+          <ul class="list" id="requests-list"></ul>
+          <nav class="pager" aria-label="Pagination of requests">
+            <button class="btn btn-secondary btn-sm" id="requests-prev" type="button" disabled><span aria-hidden="true">&larr;</span> Previous</button>
+            <span id="requests-page">Page 1</span>
+            <button class="btn btn-secondary btn-sm" id="requests-next" type="button" disabled>Next <span aria-hidden="true">&rarr;</span></button>
+          </nav>
+        </section>
+
+        <section class="card stack" id="activity-card" aria-labelledby="activity-title">
+          <h2 class="card-title" id="activity-title">Activity</h2>
+          <p class="hint" id="activity-loading">Loading...</p>
+          <div id="activity-error" class="stack"></div>
+          <div class="empty" id="activity-empty" hidden>
+            <p>No activity yet</p>
+            <p>Payments you send, receive, and add will show up here.</p>
+          </div>
+          <ul class="list" id="activity-list"></ul>
+          <nav class="pager" aria-label="Pagination of activity">
+            <button class="btn btn-secondary btn-sm" id="activity-prev" type="button" disabled><span aria-hidden="true">&larr;</span> Previous</button>
+            <span id="activity-page">Page 1</span>
+            <button class="btn btn-secondary btn-sm" id="activity-next" type="button" disabled>Next <span aria-hidden="true">&rarr;</span></button>
+          </nav>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">PeerPay is a fictional classroom demo. No real money, no real bank data.</div>
+  </footer>
+
+  <script type="module" src="js/nav.js"></script>
+  <script type="module" src="js/home.js"></script>
+  <script type="module" src="js/money.js"></script>
+  <script type="module" src="js/requests.js"></script>
+  <script type="module" src="js/feed.js"></script>
+</body>
+</html>
