@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Administration - PeerPay</title>
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="container header-row">
+      <a class="brand" id="brand" href="admin.html"><span class="brand-mark" aria-hidden="true"></span>PeerPay</a>
+      <nav class="nav" aria-label="Main">
+        <a class="nav-link" href="#users" aria-current="page">Users</a>
+        <a class="nav-link" href="#audit">Audit log</a>
+        <span class="nav-handle user-text" id="nav-handle"></span>
+        <button class="btn btn-secondary btn-sm" id="sign-out" type="button">Sign out</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="container page stack">
+    <div id="status" role="status" aria-live="polite" class="sr-only"></div>
+    <h1>Administration</h1>
+
+    <section class="card stack" id="users-card" aria-labelledby="users">
+      <h2 class="card-title" id="users">Users</h2>
+
+      <form id="users-search-form" class="stack" novalidate>
+        <div class="field">
+          <label class="label" for="users-q">Search users</label>
+          <input class="input" id="users-q" name="q" type="search" autocomplete="off" maxlength="100" aria-describedby="users-q-hint">
+          <p class="hint" id="users-q-hint">Handle, name, or email. Leave empty to list everyone.</p>
+        </div>
+        <div class="cluster">
+          <button class="btn btn-secondary" type="submit">Search</button>
+          <button class="btn btn-secondary" id="users-clear" type="button">Clear</button>
+        </div>
+      </form>
+
+      <p class="hint" id="users-loading">Loading...</p>
+      <div id="users-error" class="stack"></div>
+      <p class="empty" id="users-empty" hidden>No users match your search.</p>
+
+      <table class="table table-stack" id="users-table" hidden>
+        <caption class="sr-only">Users</caption>
+        <thead>
+          <tr>
+            <th scope="col">Handle</th>
+            <th scope="col">Name</th>
+            <th scope="col">Email</th>
+            <th scope="col">Role</th>
+            <th scope="col">Status</th>
+            <th scope="col">Member since</th>
+            <th scope="col">Action</th>
+          </tr>
+        </thead>
+        <tbody id="users-body"></tbody>
+      </table>
+
+      <nav class="pager" aria-label="Pagination">
+        <button class="btn btn-secondary btn-sm" id="users-prev" type="button" disabled><span aria-hidden="true">&larr;</span> Previous</button>
+        <span id="users-page">Page 1</span>
+        <button class="btn btn-secondary btn-sm" id="users-next" type="button" disabled>Next <span aria-hidden="true">&rarr;</span></button>
+      </nav>
+    </section>
+
+    <section class="card stack" id="audit-card" aria-labelledby="audit">
+      <h2 class="card-title" id="audit">Audit log</h2>
+
+      <form id="audit-form" class="stack" novalidate>
+        <div class="field">
+          <label class="label" for="audit-action">Action</label>
+          <select class="select" id="audit-action" name="action">
+            <option value="" selected>All actions</option>
+            <option value="REGISTER">Register</option>
+            <option value="LOGIN_SUCCESS">Login success</option>
+            <option value="LOGIN_FAILURE">Login failure</option>
+            <option value="LOCKOUT">Lockout</option>
+            <option value="TOPUP">Top-up</option>
+            <option value="TRANSFER">Transfer</option>
+            <option value="REQUEST_CREATED">Request created</option>
+            <option value="REQUEST_ACCEPTED">Request accepted</option>
+            <option value="REQUEST_DECLINED">Request declined</option>
+            <option value="REQUEST_CANCELLED">Request cancelled</option>
+            <option value="FREEZE">Freeze</option>
+            <option value="UNFREEZE">Unfreeze</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="label" for="audit-actor">Actor handle</label>
+          <input class="input" id="audit-actor" name="actor" type="text" maxlength="20" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="audit-actor-hint">
+          <p class="hint" id="audit-actor-hint">Exact handle, any case.</p>
+        </div>
+        <div class="cluster">
+          <button class="btn btn-secondary" type="submit">Apply</button>
+          <button class="btn btn-secondary" id="audit-reset" type="button">Reset</button>
+        </div>
+      </form>
+
+      <p class="hint" id="audit-loading">Loading...</p>
+      <div id="audit-error" class="stack"></div>
+      <div class="empty" id="audit-empty" hidden>
+        <p>No audit events match these filters.</p>
+      </div>
+
+      <table class="table table-stack" id="audit-table" hidden>
+        <caption class="sr-only">Audit log</caption>
+        <thead>
+          <tr>
+            <th scope="col">Time</th>
+            <th scope="col">Actor</th>
+            <th scope="col">Action</th>
+            <th scope="col">Target</th>
+            <th scope="col">Outcome</th>
+            <th scope="col">Reason</th>
+          </tr>
+        </thead>
+        <tbody id="audit-body"></tbody>
+      </table>
+
+      <nav class="pager" aria-label="Pagination of audit log">
+        <button class="btn btn-secondary btn-sm" id="audit-prev" type="button" disabled><span aria-hidden="true">&larr;</span> Previous</button>
+        <span id="audit-page">Page 1</span>
+        <button class="btn btn-secondary btn-sm" id="audit-next" type="button" disabled>Next <span aria-hidden="true">&rarr;</span></button>
+      </nav>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">PeerPay is a fictional classroom demo. No real money, no real bank data.</div>
+  </footer>
+
+  <script type="module" src="js/nav.js"></script>
+  <script type="module" src="js/admin-users.js"></script>
+  <script type="module" src="js/admin-audit.js"></script>
+</body>
+</html>
