@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in - PeerPay</title>
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="container header-row">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>PeerPay</a>
+      <nav class="nav" aria-label="Main">
+        <a class="nav-link" href="register.html">Create account</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="container page stack">
+    <div id="status" role="status" aria-live="polite" class="sr-only"></div>
+
+    <section class="card card-narrow stack">
+      <h1>Sign in</h1>
+      <div id="session-notice"></div>
+
+      <form id="login-form" class="stack" novalidate>
+        <div class="field">
+          <label class="label" for="handle">Handle</label>
+          <input class="input" id="handle" name="handle" type="text" autocomplete="username" maxlength="72" autocapitalize="none" spellcheck="false">
+        </div>
+
+        <div class="field">
+          <label class="label" for="password">Password</label>
+          <input class="input" id="password" name="password" type="password" autocomplete="current-password" maxlength="72">
+          <label class="check"><input type="checkbox" id="show-password"> Show password</label>
+        </div>
+
+        <div id="form-notice" role="alert"></div>
+        <button class="btn btn-primary" id="submit" type="submit">Sign in</button>
+      </form>
+    </section>
+
+    <p class="center">New to PeerPay? <a href="register.html">Create an account</a></p>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">PeerPay is a fictional classroom demo. No real money, no real bank data.</div>
+  </footer>
+
+  <script type="module" src="js/login.js"></script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Home - PeerPay</title>
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="container header-row">
+      <a class="brand" id="brand" href="app.html"><span class="brand-mark" aria-hidden="true"></span>PeerPay</a>
+      <nav class="nav" aria-label="Main">
+        <a class="nav-link" href="app.html" aria-current="page">Home</a>
+        <a class="nav-link" id="admin-link" href="admin.html" hidden>Admin</a>
+        <span class="nav-handle user-text" id="nav-handle"></span>
+        <button class="btn btn-secondary btn-sm" id="sign-out" type="button">Sign out</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="container page stack">
+    <div id="status" role="status" aria-live="polite" class="sr-only"></div>
+    <h1>Home</h1>
+
+    <p class="notice notice-info">Note: Coming on Day 3: sending, requesting, and adding money.</p>
+
+    <div class="layout">
+      <div class="col-main stack">
+        <section class="card stack" aria-labelledby="balance-title">
+          <h2 class="card-title" id="balance-title">Your balance</h2>
+          <p class="balance-amount amount" id="balance-amount">Loading...</p>
+          <p class="hint">US dollars (USD)</p>
+          <div id="balance-error" class="stack"></div>
+        </section>
+
+        <section class="card stack" aria-labelledby="search-title">
+          <h2 class="card-title" id="search-title">Find people</h2>
+          <form id="search-form" class="stack" novalidate>
+            <div class="field">
+              <label class="label" for="search-q">Find people by handle</label>
+              <input class="input" id="search-q" name="q" type="search" autocomplete="off" maxlength="20" autocapitalize="none" spellcheck="false" aria-describedby="search-hint">
+              <p class="hint" id="search-hint">Type at least 2 characters.</p>
+            </div>
+            <button class="btn btn-secondary" type="submit">Search</button>
+          </form>
+          <div id="search-notice"></div>
+          <p class="hint" id="search-loading" hidden>Searching...</p>
+          <ul class="list" id="search-results"></ul>
+          <p class="empty" id="search-empty" hidden>No one found. Try a different handle.</p>
+        </section>
+      </div>
+
+      <div class="col-side stack">
+        <section class="card stack" aria-labelledby="activity-title">
+          <h2 class="card-title" id="activity-title">Activity</h2>
+          <div class="empty">
+            <p>No activity yet</p>
+            <p>Payments you send, receive, and add will show up here.</p>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">PeerPay is a fictional classroom demo. No real money, no real bank data.</div>
+  </footer>
+
+  <script type="module" src="js/nav.js"></script>
+  <script type="module" src="js/home.js"></script>
+</body>
+</html>
