@@ -1,0 +1,17 @@
+# Secrets: real values are never committed. .env.example is the only .env file in git.
+.env
+.env.*
+!.env.example
+
+# Build output
+target/
+
+# IDE and OS files
+.idea/
+*.iml
+.vscode/
+# Live Server settings for the pages (proxy /api to the app on 8085) are part of the course.
+!view/.vscode/
+.DS_Store
+Thumbs.db
+*.log
