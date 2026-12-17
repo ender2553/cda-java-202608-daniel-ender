@@ -1,6 +1,7 @@
 package com.harborft.tvs.rules;
 
 import com.harborft.tvs.domain.ReasonCode;
+import com.harborft.tvs.domain.Transaction;
 import com.harborft.tvs.persistence.AuditDecisionRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.annotation.Order;
@@ -33,9 +34,13 @@ import java.util.concurrent.ConcurrentHashMap;
  *   <li>{@code recentByAccount} — a place to track recent timestamps per account.</li>
  * </ul></p>
  *
- * <p>TODO (apprentice): implement {@link #evaluate(RuleContext)} and the velocity
+ * <p>COMPLETE (apprentice): implement {@link #evaluate(RuleContext)} and the velocity
  * helper. See {@code docs/threat-model.md} for the replay / injection risks this rule
  * mitigates, and {@code AmountBoundsRule} for the basic pattern.</p>
+ *
+ * <p>Implementation note: the original TODO is retained as starter documentation.
+ * Velocity timestamps track attempts that pass this rule, not necessarily transactions
+ * ultimately accepted by the complete validation pipeline. The map is in-memory.</p>
  */
 @Component
 @Order(40)
@@ -56,6 +61,17 @@ public class DuplicateVelocityRule implements ValidationRule {
             Clock clock,
             @Value("${tvs.velocity.window-seconds:60}") long windowSeconds,
             @Value("${tvs.velocity.max-per-window:5}") int maxPerWindow) {
+
+        if (windowSeconds <= 0) {
+            throw new IllegalArgumentException(
+                    "Velocity window must be greater than zero.");
+        }
+
+        if (maxPerWindow <= 0) {
+            throw new IllegalArgumentException(
+                    "Maximum transactions per window must be greater than zero.");
+        }
+
         this.auditRepository = auditRepository;
         this.clock = clock;
         this.window = Duration.ofSeconds(windowSeconds);
@@ -79,24 +95,84 @@ public class DuplicateVelocityRule implements ValidationRule {
 
     @Override
     public RuleResult evaluate(RuleContext context) {
-        // TODO: implement per docs/threat-model.md and the rule spec.
-        //  1. Reject (DUPLICATE_TXN) if the transactionId is already in the audit store
-        //     (use auditRepository.countByTransactionId — a BOUND parameter, never
-        //     concatenated SQL).
-        //  2. Reject (DUPLICATE_TXN) if the account exceeds the velocity window.
-        //  3. Otherwise pass.
-        // Until implemented, fail closed: reject rather than default-allow.
-        return RuleResult.fail(ReasonCode.DUPLICATE_TXN);
+
+        // Fail closed if required request information is missing.
+        if (context == null) {
+            return RuleResult.fail(ReasonCode.DUPLICATE_TXN);
+        }
+
+        Transaction transaction = context.getTransaction();
+
+        if (transaction == null
+                || transaction.getTransactionId() == null
+                || transaction.getTransactionId().isBlank()
+                || transaction.getAccountId() == null
+                || transaction.getAccountId().isBlank()) {
+
+            return RuleResult.fail(ReasonCode.DUPLICATE_TXN);
+        }
+
+        String transactionId = transaction.getTransactionId();
+        String accountId = transaction.getAccountId();
+
+        // 1. Reject transaction IDs already recorded in the audit database.
+        // The repository method uses a bound parameter.
+        if (auditRepository.countByTransactionId(transactionId) > 0) {
+            return RuleResult.fail(ReasonCode.DUPLICATE_TXN);
+        }
+
+        // 2. Reject accounts that exceed the configured sliding window.
+        if (exceedsVelocity(accountId)) {
+            return RuleResult.fail(ReasonCode.DUPLICATE_TXN);
+        }
+
+        // 3. The duplicate and velocity checks passed.
+        return RuleResult.pass();
     }
 
     /**
-     * TODO (apprentice): return true when the account has exceeded {@code maxPerWindow}
-     * acceptances within {@code window}. Use {@code Instant.now(clock)} and the
-     * {@code recentByAccount} map. Remember to evict entries older than the window.
+     * COMPLETE (apprentice): return true when the account has exceeded
+     * {@code maxPerWindow} acceptances within {@code window}. Use
+     * {@code Instant.now(clock)} and the {@code recentByAccount} map.
+     * Remember to evict entries older than the window.
+     *
+     * Implementation: timestamps are recorded when an attempt passes this rule.
+     * The map is server-side and synchronized per account.
      */
     private boolean exceedsVelocity(String accountId) {
-        // TODO: implement the sliding-window check.
-        throw new UnsupportedOperationException(
-                "exceedsVelocity not implemented — see docs/threat-model.md");
+
+        Instant now = Instant.now(clock);
+        Instant cutoff = now.minus(window);
+
+        // Used to communicate the result from the map computation.
+        boolean[] exceeded = {false};
+
+        recentByAccount.compute(accountId, (key, existing) -> {
+
+            Deque<Instant> timestamps =
+                    existing == null ? new ArrayDeque<>() : existing;
+
+            synchronized (timestamps) {
+
+                // Remove timestamps outside the current sliding window.
+                while (!timestamps.isEmpty()
+                        && !timestamps.peekFirst().isAfter(cutoff)) {
+
+                    timestamps.removeFirst();
+                }
+
+                // Reject if the account has already reached its limit.
+                if (timestamps.size() >= maxPerWindow) {
+                    exceeded[0] = true;
+                } else {
+                    // Record this attempt because it passed this rule.
+                    timestamps.addLast(now);
+                }
+            }
+
+            return timestamps;
+        });
+
+        return exceeded[0];
     }
 }

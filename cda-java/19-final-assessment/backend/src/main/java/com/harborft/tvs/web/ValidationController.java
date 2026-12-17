@@ -13,17 +13,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-/**
- * REST endpoints for validating transactions and reading the audit trail.
- *
- * <p>SECURITY: {@code @Valid} enforces Bean Validation on the request body at the
- * boundary before any business logic runs — malformed input is rejected with 400 and
- * never reaches the engine or persistence. Keep the {@code @Valid} annotation when you
- * implement the body.</p>
- *
- * <p>The endpoint mappings and signatures are provided. TODO (apprentice): wire each
- * handler to the {@link ValidationService}.</p>
- */
 @RestController
 @RequestMapping("/api")
 public class ValidationController {
@@ -34,17 +23,39 @@ public class ValidationController {
         this.validationService = validationService;
     }
 
+    /**
+     * REST endpoints for validating transactions and reading the audit trail.
+     *
+     * <p>SECURITY: {@code @Valid} enforces Bean Validation on the request body at the
+     * boundary before any business logic runs — malformed input is rejected with 400 and
+     * never reaches the engine or persistence. Keep the {@code @Valid} annotation when you
+     * implement the body.</p>
+     *
+     * <p>The endpoint mappings and signatures are provided. TODO (apprentice): wire each
+     * handler to the {@link ValidationService}.</p>
+     */
     @PostMapping("/validate")
-    public ResponseEntity<ValidationResponse> validate(@Valid @RequestBody Transaction transaction) {
+    public ResponseEntity<ValidationResponse> validate(
+            @Valid @RequestBody Transaction transaction) {
+
         // SECURITY: @Valid above is the boundary input-validation gate (fail-closed via 400).
-        // TODO: delegate to validationService.validate(transaction) and return 200 with the result.
+        // COMPLETE: delegate to validationService.validate(transaction) and return 200 with the result.
         return ResponseEntity.ok(validationService.validate(transaction));
     }
 
     @GetMapping("/decisions")
     public ResponseEntity<List<DecisionDto>> decisions() {
-        // TODO: map validationService.getDecisions() to DecisionDto and return 200.
-        //  Until implemented, return an empty list (a safe default).
-        return ResponseEntity.ok(List.of());
+
+        // COMPLETE: map validationService.getDecisions() to DecisionDto and return 200.
+        // Until implemented, return an empty list (a safe default).
+        //
+        // COMPLETE (apprentice): retrieve persisted audit decisions and map each
+        // entity to its response DTO. The original TODO is retained as starter text.
+        List<DecisionDto> decisions = validationService.getDecisions()
+                .stream()
+                .map(DecisionDto::from)
+                .toList();
+
+        return ResponseEntity.ok(decisions);
     }
 }

@@ -1,43 +1,94 @@
 # Evidence Map — HarborFT Transaction Validation Service (TVS)
 
-<!--
-  TEMPLATE — apprentice deliverable.
-  This is YOUR claim of WHERE each On-the-Job-Learning (OJL) competency is demonstrated
-  in your submission. Fill the table: for each competency, name the specific
-  deliverable(s) that evidence it and write 2–3 sentences on HOW they do so. This map is
-  paired with the supervisor's Competency-Based Rubric (CBR), which scores the same
-  deliverables. Remove these comments as you fill it in.
--->
+## How to Read This Map
 
-## How to read this
+This Evidence Map connects the capstone objectives to implementation artifacts, test results, and supporting documentation. Evidence reflects the functionality demonstrated in the current project. Items not verified through implementation or testing are identified as limitations rather than completed controls.
 
-<!-- One short paragraph explaining that each row names a competency, the deliverable(s)
-     that evidence it, and how. -->
+## Primary Deliverable Mapping
 
----
+### 6.a — Use CI/CD to securely package and deploy backend and frontend services.
 
-## OJL competency evidence
+**Evidence:**
+- Backend Maven production build completed successfully.
+- Backend JAR packaged: `transaction-validation-service-1.0.0.jar`.
+- Frontend TypeScript compilation and Vite production build completed successfully.
+- Frontend-to-backend integration tested locally.
+- Backend and frontend communicate through the documented REST API.
 
-| OJL | Competency | Primary deliverable(s) | How the deliverable evidences the competency |
-|-----|------------|------------------------|----------------------------------------------|
-| **6.a** | Use CI/CD to securely **package and deploy** the backend **and** frontend services. |  |  |
-| **6.b** | Achieve **>80% coverage** through unit, regression, and security tests. |  |  |
-| **6.c** | Document AI collaboration with **independent validation** of AI-generated work. |  |  |
+**Status and limitation:**
 
----
+Local packaging and build success are verified. Automated CI/CD execution and deployment are not established by the available evidence. A CI/CD workflow and deployment records are needed to demonstrate this objective fully.
 
-## Supporting evidence (context for the scorer)
+### 6.b — Achieve greater than 80% coverage through unit, regression, and security tests.
 
-<!-- Optional but recommended: list supporting deliverables (threat-model.md,
-     architecture.md, README CI/CD section) and which competencies they support. -->
+**Evidence:**
 
-| Deliverable | Supports | Note |
-|-------------|----------|------|
-|  |  |  |
+Backend:
+- 107 tests passed.
+- Zero failures or errors.
+- JaCoCo coverage verification passed.
 
----
+Frontend:
+- 36 tests passed.
+- Statement coverage: 98.86%.
+- Branch coverage: 94.68%.
+- Function coverage: 95.23%.
+- Line coverage: 98.86%.
 
-## Pairing note
+Additional verification:
+- Backend API endpoints tested.
+- Transaction acceptance and rejection tested.
+- Rule configuration updates tested.
+- Frontend components tested for loading, error, empty, and successful states.
+- Live frontend-to-backend transaction submission verified.
 
-<!-- Note that this map is apprentice-authored and is paired with the supervisor's CBR,
-     which determines whether the evidence meets standard. -->
+**Status:**
+
+The available automated test and coverage results exceed the 80% threshold. These results demonstrate test coverage, but should not be interpreted as proof that every security threat has been eliminated.
+
+### 6.c — Document AI collaboration with independent validation of AI-generated work.
+
+**Evidence:**
+- AI assistance used during implementation, troubleshooting, and code review.
+- Generated suggestions independently checked against project requirements and source code.
+- Backend and frontend automated tests executed.
+- Coverage reports reviewed.
+- Production builds completed.
+- Live API and frontend integration tested.
+- Threat Model and Architecture documents reviewed against the demonstrated implementation.
+
+**Status:**
+
+AI assistance was supplemented by independent technical verification. An AI collaboration record should document representative contributions, the developer's decisions, and the evidence used to validate the resulting work.
+
+## Supporting Evidence
+
+| Artifact | Purpose |
+|---|---|
+| Backend source code | Demonstrates validation rules, services, API endpoints, and persistence. |
+| Frontend source code | Demonstrates the operator interface and API integration. |
+| Backend Maven build output | Demonstrates successful backend compilation and packaging. |
+| JaCoCo report | Demonstrates backend test coverage. |
+| Frontend Vitest report | Demonstrates frontend tests and coverage. |
+| Frontend production build output | Demonstrates successful frontend compilation and packaging. |
+| Live integration screenshots | Demonstrate transaction submission, decisions, and rule management. |
+| Threat Model | Documents validation-bypass, injection, and data-integrity threats, implemented controls, and residual risks. |
+| Architecture document | Describes components, transaction flow, trust boundaries, and audit-decision handling. |
+| AI collaboration record | Documents AI contributions and independent validation. |
+| CI/CD workflow and deployment records | Needed to demonstrate automated packaging and deployment. |
+
+## Security Evidence Limitations
+
+The current implementation and evidence should not be interpreted as demonstrating complete production security.
+
+The Threat Model identifies important limitations, including:
+
+- Production authentication and authorization have not been established.
+- HTTPS/TLS and infrastructure-level protections have not been demonstrated.
+- Audit-decision records have application/JPA-level immutability, not database-enforced or cryptographic tamper protection.
+- Duplicate transaction detection does not establish complete replay protection under concurrent requests.
+- H2 in-memory persistence does not demonstrate durable production audit storage.
+- No separate downstream settlement enforcement has been demonstrated.
+
+These limitations are documented to distinguish implemented protections from controls requiring additional implementation or deployment evidence.
+

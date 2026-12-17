@@ -1,6 +1,8 @@
 package com.harborft.tvs.rules;
 
 import com.harborft.tvs.domain.ReasonCode;
+import com.harborft.tvs.domain.Transaction;
+import com.harborft.tvs.persistence.Merchant;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
@@ -41,8 +43,33 @@ public class CurrencyAllowListRule implements ValidationRule {
 
     @Override
     public RuleResult evaluate(RuleContext context) {
-        // TODO: implement per docs/threat-model.md and the rule spec.
-        // Until implemented, fail closed: reject rather than default-allow.
-        return RuleResult.fail(ReasonCode.CURRENCY_NOT_ALLOWED);
+        // COMPLETE: implement per docs/threat-model.md and the rule spec.
+        // Original starter instruction: Until implemented, fail closed:
+        // reject rather than default-allow.
+
+        if (context == null || context.getTransaction() == null) {
+            return RuleResult.fail(ReasonCode.CURRENCY_NOT_ALLOWED);
+        }
+
+        Transaction transaction = context.getTransaction();
+
+        if (transaction.getCurrency() == null
+                || transaction.getCurrency().isBlank()) {
+            return RuleResult.fail(ReasonCode.CURRENCY_NOT_ALLOWED);
+        }
+
+        Merchant merchant = context.getMerchant().orElse(null);
+
+        if (merchant == null
+                || merchant.getAllowedCurrencies() == null
+                || merchant.getAllowedCurrencies().isEmpty()) {
+            return RuleResult.fail(ReasonCode.CURRENCY_NOT_ALLOWED);
+        }
+
+        if (!merchant.getAllowedCurrencies().contains(transaction.getCurrency())) {
+            return RuleResult.fail(ReasonCode.CURRENCY_NOT_ALLOWED);
+        }
+
+        return RuleResult.pass();
     }
 }

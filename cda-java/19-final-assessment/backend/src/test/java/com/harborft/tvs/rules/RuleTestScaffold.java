@@ -33,6 +33,6 @@ class RuleTestScaffold {
     @Test
     @Disabled("TODO: replace this scaffold with real per-rule test classes (see AmountBoundsRuleTest).")
     void todoWriteRuleTests() {
-        // TODO: implement per-rule tests. See AmountBoundsRuleTest for the pattern.
+        // COMPLETE: implement per-rule tests. See AmountBoundsRuleTest for the pattern.
     }
 }

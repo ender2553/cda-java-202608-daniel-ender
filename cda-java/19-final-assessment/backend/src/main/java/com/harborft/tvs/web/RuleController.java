@@ -30,18 +30,30 @@ public class RuleController {
 
     @GetMapping
     public ResponseEntity<List<RuleDto>> list() {
-        // TODO: map ruleService.listRules() to RuleDto and return 200.
-        //  Until implemented, return an empty list (a safe default).
-        return ResponseEntity.ok(List.of());
+        // COMPLETE: map ruleService.listRules() to RuleDto and return 200.
+        // Until implemented, return an empty list (a safe default).
+        //
+        // COMPLETE (apprentice): retrieve registered rules and map each
+        // persisted configuration to its response DTO. Original TODO retained.
+        List<RuleDto> rules = ruleService.listRules()
+                .stream()
+                .map(RuleDto::from)
+                .toList();
+
+        return ResponseEntity.ok(rules);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<RuleDto> update(@PathVariable String id,
-                                          @Valid @RequestBody RuleUpdateRequest request) {
+    public ResponseEntity<RuleDto> update(
+            @PathVariable String id,
+            @Valid @RequestBody RuleUpdateRequest request) {
+
         // SECURITY: id is bound by the framework as a path variable; the service must
         // reject any id that is not a registered rule, so a forged id cannot create state.
-        // TODO: delegate to ruleService.setEnabled(id, request.getEnabled()) and return
-        //  the updated rule as a RuleDto.
-        return ResponseEntity.ok(RuleDto.from(ruleService.setEnabled(id, request.getEnabled())));
+        // COMPLETE: delegate to ruleService.setEnabled(id, request.getEnabled()) and return
+        // the updated rule as a RuleDto.
+        return ResponseEntity.ok(
+                RuleDto.from(ruleService.setEnabled(id, request.getEnabled()))
+        );
     }
 }

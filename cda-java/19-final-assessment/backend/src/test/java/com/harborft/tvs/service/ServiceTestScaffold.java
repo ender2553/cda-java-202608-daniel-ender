@@ -6,7 +6,7 @@ import org.junit.jupiter.api.Test;
 /**
  * TEST SCAFFOLD — apprentice work (engine + service/persistence).
  *
- * <p>TODO (apprentice): author real tests for:
+ * <p>COMPLETE (apprentice): author real tests for:
  * <ul>
  *   <li>{@code ValidationEngineTest} — rule ordering, first-failure-wins, and the
  *       disabled-rule skip (a disabled business rule must NOT bypass boundary

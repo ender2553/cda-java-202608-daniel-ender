@@ -8,6 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.NoSuchElementException;
 
 /**
  * Manages the enable/disable state of validation rules for {@code /api/rules}.
@@ -30,14 +31,21 @@ public class RuleService {
     }
 
     /**
-     * TODO (apprentice): return the persisted {@link RuleConfig} for every registered
+     * COMPLETE (apprentice): return the persisted {@link RuleConfig} for every registered
      * rule in rule order, backfilling a default (enabled) config for any rule that has
      * no row yet.
+     *
+     * Implementation note: Missing configurations are created as enabled and saved.
+     * The transaction is writable because this method may insert configuration rows.
      */
-    @Transactional(readOnly = true)
+    @Transactional
     public List<RuleConfig> listRules() {
-        // TODO: implement. Until then return an empty list so callers compile.
-        return List.of();
+        return rules.stream()
+                .map(rule -> repository.findById(rule.id())
+                        .orElseGet(() -> repository.save(
+                                new RuleConfig(rule.id(), rule.name(), true)
+                        )))
+                .toList();
     }
 
     /**
@@ -45,12 +53,27 @@ public class RuleService {
      * the client must be rejected (e.g. {@code NoSuchElementException}) rather than
      * silently creating a phantom rule.
      *
-     * <p>TODO (apprentice): look up the registered rule by id, load-or-create its
+     * <p>COMPLETE (apprentice): look up the registered rule by id, load-or-create its
      * {@link RuleConfig}, set the enabled flag, and save it.</p>
+     *
+     * Implementation note: Unknown rule IDs are rejected. A known rule without an
+     * existing configuration is created enabled before applying the requested state.
      */
     @Transactional
     public RuleConfig setEnabled(String id, boolean enabled) {
-        // TODO: implement per the rule spec (reject unknown ids; persist the new state).
-        throw new UnsupportedOperationException("setEnabled not implemented");
+        ValidationRule registeredRule = rules.stream()
+                .filter(rule -> rule.id().equals(id))
+                .findFirst()
+                .orElseThrow(() -> new NoSuchElementException("Unknown rule id"));
+
+        RuleConfig config = repository.findById(registeredRule.id())
+                .orElseGet(() -> new RuleConfig(
+                        registeredRule.id(),
+                        registeredRule.name(),
+                        true
+                ));
+
+        config.setEnabled(enabled);
+        return repository.save(config);
     }
 }
